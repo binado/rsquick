@@ -1,0 +1,13 @@
+# [[ crate_name ]]
+
+[[ description ]]
+
+{% if crate_kind != "library" -%}
+```console
+cargo run -p [[ crate_name ]]
+```
+
+{% endif -%}
+MSRV is Rust [[ rust_version ]]. Licensed under [[ license ]]. See the
+[repository](https://github.com/[[ github_username ]]/[[ project_name ]]) for
+the workspace.

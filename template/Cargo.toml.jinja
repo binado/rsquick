@@ -1,0 +1,28 @@
+{% from "template/_toml.jinja" import toml_basic -%}
+[workspace]
+members = ["crates/*"]
+# Virtual manifests have no edition, so resolver 3 must be explicit.
+resolver = "3"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["[[ toml_basic(author_name) ]] <[[ toml_basic(author_email) ]]>"]
+edition = "2024"
+rust-version = "[[ rust_version ]]"
+license = "[[ license ]]"
+repository = "https://github.com/[[ toml_basic(github_username) ]]/[[ project_name ]]"
+
+[profile.release]
+lto = "thin"
+strip = true
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+# priority -1: `unused` is a group, and Clippy denies a group that shares
+# priority 0 with an individual lint such as `unsafe_code`.
+unused = { level = "warn", priority = -1 }
+
+# priority -1 lets a more specific lint override the group.
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }

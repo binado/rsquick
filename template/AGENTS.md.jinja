@@ -1,0 +1,26 @@
+# AGENTS.md
+
+Repo-wide guidance for AI agents. Crate-specific rules live in `crates/<crate>/AGENTS.md`.
+
+- Commits must follow Conventional Commits.
+- Keep `README.md` in sync with behavior. Keep the README and comments concise: detail belongs in rustdoc and tests.
+- Don't use code comments to enforce invariance or patterns. Those should be manifested in the code design.
+
+## Commands
+
+MSRV is Rust [[ rust_version ]].
+
+```bash
+mise run ci
+cargo test --workspace --all-features
+```
+
+## Crates
+
+{% if crate_kind == "cli" -%}
+- `crates/[[ crate_name ]]/`: Command-line program.
+{% elif crate_kind == "library" -%}
+- `crates/[[ crate_name ]]/`: Library.
+{% else -%}
+- `crates/[[ crate_name ]]/`: Library and command-line program. The binary calls the library.
+{% endif -%}

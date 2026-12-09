@@ -1,0 +1,9 @@
+# AGENTS.md ([[ crate_name ]])
+
+{% if crate_kind == "cli" -%}
+Command-line program. The greeting goes to stdout.
+{% elif crate_kind == "library" -%}
+Library. Keep the public API small and documented.
+{% else -%}
+Library and command-line program. Logic lives in `src/lib.rs`; `src/main.rs` calls it and prints to stdout.
+{% endif %}

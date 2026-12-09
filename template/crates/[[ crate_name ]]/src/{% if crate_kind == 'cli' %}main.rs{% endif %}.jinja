@@ -1,0 +1,17 @@
+fn main() {
+    println!("{}", hello());
+}
+
+fn hello() -> String {
+    format!("Hello from {}!", env!("CARGO_PKG_NAME"))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::hello;
+
+    #[test]
+    fn greeting_names_the_crate() {
+        assert_eq!(hello(), format!("Hello from {}!", env!("CARGO_PKG_NAME")));
+    }
+}

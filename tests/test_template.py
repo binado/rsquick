@@ -155,6 +155,61 @@ def rendered_project(
     )
 
 
+def test_toml_strings_escape_freeform_answers(tmp_path: Path) -> None:
+    description = 'A "small" Rust CLI.\\with\nnew lines\t\x01\x7f'
+    author_name = 'Ann "A" Smith'
+    author_email = 'a"b@example.com'
+    github_username = 'octo"cat'
+    project_name = "quoted-name"
+    source = tmp_path / "source"
+    destination = tmp_path / project_name
+    shutil.copytree(
+        ROOT,
+        source,
+        ignore=shutil.ignore_patterns(
+            ".git",
+            ".venv",
+            ".pytest_cache",
+            ".ruff_cache",
+            ".ty_cache",
+            "__pycache__",
+            "target",
+        ),
+    )
+    run_copy(
+        src_path=str(source),
+        dst_path=str(destination),
+        data={
+            "project_name": project_name,
+            "description": description,
+            "crate_kind": "library",
+            "author_name": author_name,
+            "author_email": author_email,
+            "github_username": github_username,
+            "license": "MIT",
+            "rust_version": "1.88",
+        },
+        defaults=True,
+        unsafe=True,
+    )
+
+    assert not (destination / "_toml").exists()
+    workspace = tomllib.loads((destination / "Cargo.toml").read_text())
+    crate = tomllib.loads(
+        (destination / "crates" / project_name / "Cargo.toml").read_text()
+    )
+    assert workspace["workspace"]["package"]["authors"] == [
+        f"{author_name} <{author_email}>"
+    ]
+    assert workspace["workspace"]["package"]["repository"] == (
+        f"https://github.com/{github_username}/{project_name}"
+    )
+    assert crate["package"]["description"] == description
+    rendered_workspace = (destination / "Cargo.toml").read_text()
+    assert r"Ann \"A\" Smith" in rendered_workspace
+    assert 'octo\\"cat' in rendered_workspace
+
+
 def test_rendered_structure(rendered_project: Rendered) -> None:
     project = rendered_project
     destination = project.destination

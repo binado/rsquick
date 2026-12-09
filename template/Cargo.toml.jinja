@@ -1,3 +1,4 @@
+{% from "template/_toml.jinja" import toml_basic -%}
 [workspace]
 members = ["crates/*"]
 # Virtual manifests have no edition, so resolver 3 must be explicit.
@@ -5,11 +6,11 @@ resolver = "3"
 
 [workspace.package]
 version = "0.1.0"
-authors = ["[[ author_name ]] <[[ author_email ]]>"]
+authors = ["[[ toml_basic(author_name) ]] <[[ toml_basic(author_email) ]]>"]
 edition = "2024"
 rust-version = "[[ rust_version ]]"
 license = "[[ license ]]"
-repository = "https://github.com/[[ github_username ]]/[[ project_name ]]"
+repository = "https://github.com/[[ toml_basic(github_username) ]]/[[ project_name ]]"
 
 [profile.release]
 lto = "thin"

@@ -1,0 +1,18 @@
+{# Escape a value for a TOML basic string. The caller supplies the quotes. #}
+{% macro toml_basic(value) -%}
+{%- set ns = namespace(text=value | string) -%}
+{%- set ns.text = ns.text | replace('\\', '\\\\') -%}
+{%- set ns.text = ns.text | replace('"', '\\"') -%}
+{%- set ns.text = ns.text | replace('\b', '\\b') -%}
+{%- set ns.text = ns.text | replace('\t', '\\t') -%}
+{%- set ns.text = ns.text | replace('\n', '\\n') -%}
+{%- set ns.text = ns.text | replace('\f', '\\f') -%}
+{%- set ns.text = ns.text | replace('\r', '\\r') -%}
+{%- for code in range(32) -%}
+{%- if code not in (8, 9, 10, 12, 13) -%}
+{%- set ns.text = ns.text | replace('%c' | format(code), '\\u' ~ ('%04x' | format(code))) -%}
+{%- endif -%}
+{%- endfor -%}
+{%- set ns.text = ns.text | replace('%c' | format(127), '\\u007f') -%}
+[[- ns.text -]]
+{%- endmacro %}

@@ -1,6 +1,7 @@
+{% from "template/_toml.jinja" import toml_basic -%}
 [package]
 name = "[[ crate_name ]]"
-description = "[[ description ]]"
+description = "[[ toml_basic(description) ]]"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

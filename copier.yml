@@ -1,6 +1,9 @@
 _min_copier_version: "9.18.2"
 _subdirectory: template
 _templates_suffix: .jinja
+# Imported by the Cargo manifests. The rendered name is `_toml`.
+_exclude:
+  - _toml
 _envops:
   variable_start_string: "[["
   variable_end_string: "]]"

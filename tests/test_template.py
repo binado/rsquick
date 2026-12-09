@@ -176,6 +176,14 @@ def test_rendered_structure(rendered_project: Rendered) -> None:
         metadata["repository"] == f"https://github.com/example/{project.project_name}"
     )
     assert manifest["profile"]["release"] == {"lto": "thin", "strip": True}
+    assert manifest["workspace"]["lints"]["rust"] == {
+        "unsafe_code": "forbid",
+        "unused": {"level": "warn", "priority": -1},
+    }
+    assert manifest["workspace"]["lints"]["clippy"] == {
+        "all": {"level": "warn", "priority": -1},
+        "pedantic": {"level": "warn", "priority": -1},
+    }
 
     crate_manifest = tomllib.loads((crate_dir / "Cargo.toml").read_text())
     assert crate_manifest["package"]["name"] == project.crate_name
@@ -189,6 +197,7 @@ def test_rendered_structure(rendered_project: Rendered) -> None:
         "authors",
     ):
         assert crate_manifest["package"][field] == {"workspace": True}
+    assert crate_manifest["lints"] == {"workspace": True}
     if project.crate_kind == "library":
         assert "bin" not in crate_manifest
     else:
@@ -300,6 +309,15 @@ def test_rendered_toolchain(rendered_project: Rendered) -> None:
         cargo(toolchain, "build", cwd=destination)
         cargo(toolchain, "test", cwd=destination)
         cargo(toolchain, "clippy", "--", "-D", "warnings", cwd=destination)
+        cargo(
+            toolchain,
+            "clippy",
+            "--all-targets",
+            "--",
+            "-D",
+            "warnings",
+            cwd=destination,
+        )
         cargo(toolchain, "fmt", "--check", cwd=destination)
         cargo(toolchain, "fmt", "--all", "--", "--check", cwd=destination)
         cargo(

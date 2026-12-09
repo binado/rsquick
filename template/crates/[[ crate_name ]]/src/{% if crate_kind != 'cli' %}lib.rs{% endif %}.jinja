@@ -1,6 +1,7 @@
 //! Greeting API.
 
 /// Return a greeting that includes this package's name.
+#[must_use]
 pub fn hello() -> String {
     format!("Hello from {}!", env!("CARGO_PKG_NAME"))
 }

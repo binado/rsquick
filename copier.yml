@@ -1,0 +1,98 @@
+_min_copier_version: "9.18.2"
+_subdirectory: template
+_templates_suffix: .jinja
+_envops:
+  variable_start_string: "[["
+  variable_end_string: "]]"
+  keep_trailing_newline: true
+# `[[` is also TOML's array-of-tables marker. Templated Cargo.toml and
+# release-plz.toml escape those headers with `{% raw %}`.
+_tasks:
+  - [cargo, generate-lockfile]
+  - [ln, -sfn, AGENTS.md, CLAUDE.md]
+  - [ln, -sfn, AGENTS.md, "crates/[[ crate_name ]]/CLAUDE.md"]
+  - [ln, -sfn, "../../LICENSE", "crates/[[ crate_name ]]/LICENSE"]
+  # Copier does not create a repository. prek install needs one, and this is a no-op
+  # when the destination is already inside a work tree.
+  - [sh, -c, "git rev-parse --is-inside-work-tree >/dev/null 2>&1 || git init -b main"]
+_message_after_copy: |
+  Project created successfully.
+
+  Next steps:
+    cd [[ _copier_conf.dst_path ]]
+    git add -A && git commit -m "Initial commit"
+    mise install
+    mise run ci
+_message_after_update: |
+  Project updated and Cargo.lock refreshed. Review the changes and run `mise run ci`.
+
+project_name:
+  type: str
+  help: Lowercase, kebab-case repository name.
+  default: my-project
+  validator: >-
+    {% if not (project_name | regex_search('^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$')) %}
+    Use lowercase letters, digits, and single dashes; start with a letter.
+    {% endif %}
+
+crate_name:
+  type: str
+  help: Cargo package name. Defaults to the repository name.
+  default: "[[ project_name ]]"
+  validator: >-
+    {% if not (crate_name | regex_search('^[a-z][a-z0-9]*(?:[_-][a-z0-9]+)*$')) %}
+    Use lowercase letters, digits, and single dashes or underscores; start with a letter.
+    {% endif %}
+
+description:
+  type: str
+  help: Short project description.
+  default: A Rust project.
+
+author_name:
+  type: str
+  default: binado
+
+author_email:
+  type: str
+  default: bernardopveronese@gmail.com
+  validator: >-
+    {% if '@' not in author_email %}
+    Enter a valid email address.
+    {% endif %}
+
+github_username:
+  type: str
+  help: GitHub user or organization that owns the repository.
+  default: binado
+
+license:
+  type: str
+  help: SPDX license identifier written into Cargo.toml and LICENSE.
+  choices:
+    - MIT
+    - Apache-2.0
+  default: MIT
+
+rust_version:
+  type: str
+  help: Minimum supported Rust version. The workspace edition is 2024.
+  choices:
+    - "1.85"
+    - "1.88"
+    - "1.100"
+  default: "1.88"
+
+crate_kind:
+  type: str
+  help: Generate a binary CLI, a library, or both in one crate.
+  choices:
+    - cli
+    - library
+    - both
+  default: cli
+
+crate_ident:
+  type: str
+  when: false
+  default: "[[ crate_name | replace('-', '_') ]]"
